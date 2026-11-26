@@ -95,7 +95,13 @@
   .link-back:hover{background:#f6eef1}
   .contact{margin-top:22px;padding-top:18px;border-top:1px dashed var(--border);text-align:center;font-size:.9rem;color:var(--muted)}
   .contact a{color:var(--primary);font-weight:700;text-decoration:none}
-  footer{text-align:center;padding:26px 16px;color:var(--muted);font-size:.85rem}
+  .school{display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);
+    padding:6px 16px;border-radius:999px;font-weight:700;font-size:1rem;margin-bottom:12px}
+  .staff{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;padding:28px 16px 0}
+  .staff div{background:#fff;border:1px solid var(--border);border-radius:14px;padding:12px 22px;text-align:center;min-width:180px}
+  .staff small{display:block;color:var(--muted);font-size:.85rem;margin-bottom:2px}
+  .staff b{color:var(--primary);font-size:1.05rem}
+  footer{text-align:center;padding:22px 16px 26px;color:var(--muted);font-size:.85rem}
 </style>
 </head>
 <body>
@@ -104,6 +110,7 @@
   <div class="logo" id="logo">
     <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>
   </div>
+  <div class="school" id="school"></div>
   <h1 id="title">بوابة المرفقات</h1>
   <p id="subtitle">تعليم الكبار — نظام المنازل</p>
 </header>
@@ -113,7 +120,7 @@
     <!-- نموذج البحث -->
     <form id="form" novalidate>
       <h2>مرحباً بكِ</h2>
-      <p class="sub">اكتبي رقم بطاقتك الشخصية للوصول إلى مجلد مرفقاتك (التقارير والشهادات والملفات).</p>
+      <p class="sub">اكتبي رقم بطاقتك الشخصية للوصول إلى مجلد مرفقاتك (جداول الاختبارات والمناهج).</p>
       <label for="id">رقم البطاقة الشخصية</label>
       <div class="field">
         <input id="id" name="id" type="text" inputmode="numeric" autocomplete="off" placeholder="•••••••••••" maxlength="20" required>
@@ -141,14 +148,20 @@
   </div>
 </main>
 
+<section class="staff" id="staff"></section>
 <footer id="footer"></footer>
 
 <script>
 /* ============ الإعدادات — عدّليها حسب مدرستك ============ */
 const CONFIG = {
+  SCHOOL:    "مدرسة هند بنت عُتبة الإعدادية للبنات",
   TITLE:     "بوابة المرفقات",
   SUBTITLE:  "تعليم الكبار — نظام المنازل",
-  FOOTER:    "© إدارة تعليم الكبار — جميع الحقوق محفوظة",
+  STAFF: [
+    ["مديرة المدرسة", "أ/ حصة الشمري"],
+    ["النائبة الأكاديمية", "أ/ إيناس العوضي"]
+  ],
+  FOOTER:    "© مدرسة هند بنت عُتبة الإعدادية للبنات — جميع الحقوق محفوظة",
   LOGO:      "",              // مثال: "logo.png" (ارفعي الصورة بجانب هذا الملف)
   ID_LENGTH: 11,              // عدد أرقام البطاقة الشخصية (0 = بدون تحديد)
   CONTACT_TEXT: "لم تجدي ملفك؟ تواصلي مع الإدارة:",
@@ -158,7 +171,9 @@ const CONFIG = {
 /* ======================================================= */
 
 const $ = s => document.querySelector(s);
-document.title = `${CONFIG.TITLE} — ${CONFIG.SUBTITLE}`;
+document.title = `${CONFIG.TITLE} — ${CONFIG.SCHOOL}`;
+$("#school").textContent = CONFIG.SCHOOL;
+$("#staff").innerHTML = CONFIG.STAFF.map(([role, name]) => `<div><small>${role}</small><b>${name}</b></div>`).join("");
 $("#title").textContent = CONFIG.TITLE;
 $("#subtitle").textContent = CONFIG.SUBTITLE;
 $("#footer").textContent = CONFIG.FOOTER;
