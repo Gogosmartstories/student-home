@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>أداة الإدارة — توليد ملف الطالبات</title>
+<style>
+  body{font-family:"Tajawal",system-ui,Tahoma,sans-serif;background:#f7f3ee;color:#2a2326;margin:0;padding:24px}
+  .wrap{max-width:820px;margin:auto;background:#fff;border-radius:16px;padding:28px;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+  h1{color:#7a1f3d;margin-top:0}
+  .note{background:#fff7e6;border:1px solid #f0d9a8;border-radius:10px;padding:12px 14px;line-height:1.8;font-size:.95rem}
+  textarea{width:100%;min-height:220px;font:14px/1.6 monospace;direction:ltr;padding:12px;border:2px solid #e8dfd6;border-radius:10px;box-sizing:border-box}
+  button{font:inherit;font-weight:700;padding:12px 22px;border:none;border-radius:10px;background:#7a1f3d;color:#fff;cursor:pointer;margin:12px 0 0 8px}
+  button.sec{background:#c9a15b;color:#2a2326}
+  button:disabled{opacity:.5;cursor:wait}
+  #log{white-space:pre-wrap;background:#faf7f4;border-radius:10px;padding:12px;margin-top:16px;font-size:.92rem;line-height:1.8;min-height:40px}
+  .bad{color:#b3261e}.good{color:#1f7a52;font-weight:700}
+  progress{width:100%;height:14px;margin-top:12px;display:none}
+  code{background:#f1ebe5;padding:1px 6px;border-radius:5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>توليد ملف الطالبات <code>students.json</code></h1>
+  <div class="note">
+    • كل شيء يتم <b>داخل متصفحك فقط</b> — لا يُرسَل أي رقم إلى أي جهة.<br>
+    • <b>مجلد مشترك:</b> الصقي عمود أرقام البطاقات فقط من Excel، واتركي الرابط المشترك أدناه كما هو.<br>
+    • <b>مجلد لكل طالبة (اختياري):</b> الصقي ثلاثة أعمدة: <b>رقم البطاقة | الاسم | رابط المجلد</b>.<br>
+    • صف العناوين يُتجاهل تلقائياً.<br>
+    • أو ارفعي ملف CSV بنفس الترتيب.<br>
+    • في كل مرة الصقي <b>القائمة كاملة</b> ثم استبدلي ملف <code>students.json</code> في GitHub بالملف الجديد.<br>
+    • لا ترفعي ملف Excel أو CSV الأصلي إلى GitHub أبداً.
+  </div>
+
+  <p><label><b>الرابط المشترك</b> (يُستخدم لأي طالبة بلا رابط خاص):<br>
+  <input id="defurl" style="width:100%;padding:10px;border:2px solid #e8dfd6;border-radius:10px;direction:ltr;box-sizing:border-box;margin-top:6px"
+    value="https://drive.google.com/drive/folders/1cjgU-tfFDA8w6HKVvMjn_L7Fh7JOxlqk"></label></p>
+  <p><input type="file" id="file" accept=".csv,.txt"></p>
+  <textarea id="input" placeholder="12345678901&#10;10987654321&#10;..."></textarea>
+  <div>
+    <button id="go">توليد الملف</button>
+    <button id="test" class="sec">تجربة رقم</button>
+  </div>
+  <progress id="prog" value="0" max="1"></progress>
+  <div id="log"></div>
+</div>
+
+<script>
+const ITERATIONS = 100000;   // كلما زاد كان أصعب على من يحاول تخمين الأرقام
+const $ = s => document.querySelector(s);
+const enc = new TextEncoder();
+const toB64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,"0")).join("");
+let lastJson = null;
+
+function normalizeId(v){
+  return String(v).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-0x0660).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-0x06F0).replace(/\D/g,"");
+}
+
+// يدعم الجدولة (لصق من Excel) و CSV مع علامات التنصيص
+function parseRows(text){
+  const sep = text.includes("\t") ? "\t" : (text.split("\n")[0].includes(";") && !text.split("\n")[0].includes(",") ? ";" : ",");
+  const rows = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++){
+    const c = text[i];
+    if (q){ if (c === '"'){ if (text[i+1] === '"'){ cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === sep){ row.push(cell); cell = ""; }
+    else if (c === "\n" || c === "\r"){ if (c === "\r" && text[i+1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+    else cell += c;
+  }
+  if (cell || row.length){ row.push(cell); rows.push(row); }
+  return rows.map(r => r.map(x => x.trim())).filter(r => r.some(x => x));
+}
+
+async function derive(id, salt, iterations){
+  const base = await crypto.subtle.importKey("raw", enc.encode(id), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt,iterations}, base, 384);
+  return { lookup: hex(bits.slice(0,16)), raw: bits.slice(16,48) };
+}
+
+$("#file").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  let t = await f.text(); if (t.charCodeAt(0) === 0xFEFF) t = t.slice(1);
+  $("#input").value = t;
+});
+
+$("#go").addEventListener("click", async () => {
+  const log = $("#log"); log.innerHTML = "";
+  const rows = parseRows($("#input").value);
+  const valid = [], problems = [], seen = new Set();
+  rows.forEach((r, i) => {
+    const id = normalizeId(r[0] || "");
+    let name = r[1] || "", url = (r[2] || "").trim();
+    if (/^https?:\/\//i.test(name) && !url){ url = name; name = ""; }
+    if (!url) url = $("#defurl").value.trim();
+    if (!id){ if (i === 0) return; problems.push(`سطر ${i+1}: رقم البطاقة فارغ أو غير صحيح`); return; }
+    if (!/^https?:\/\//i.test(url)){ problems.push(`سطر ${i+1} (${id}): الرابط غير صحيح`); return; }
+    if (seen.has(id)){ problems.push(`سطر ${i+1} (${id}): الرقم مكرر — تم تجاهل التكرار`); return; }
+    seen.add(id); valid.push({ id, name, url });
+  });
+  if (!valid.length){ log.innerHTML = `<span class="bad">لا توجد بيانات صالحة.</span>\n` + problems.join("\n"); return; }
+
+  $("#go").disabled = true; const prog = $("#prog"); prog.style.display = "block"; prog.max = valid.length; prog.value = 0;
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const students = {};
+  for (const s of valid){
+    const { lookup, raw } = await derive(s.id, salt, ITERATIONS);
+    const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt"]);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, enc.encode(JSON.stringify({ name:s.name, url:s.url })));
+    students[lookup] = { iv: toB64(iv), ct: toB64(ct) };
+    prog.value++;
+  }
+  // ترتيب عشوائي للمفاتيح حتى لا يكشف الترتيب شيئاً
+  const shuffled = Object.fromEntries(Object.entries(students).sort(() => Math.random() - .5));
+  lastJson = { meta: { v:1, iterations: ITERATIONS, salt: toB64(salt), updated: new Date().toISOString().slice(0,10) }, students: shuffled };
+  const blob = new Blob([JSON.stringify(lastJson)], { type:"application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "students.json"; a.click();
+  $("#go").disabled = false;
+  log.innerHTML = `<span class="good">✔ تم توليد الملف لعدد ${valid.length} طالبة وتنزيله باسم students.json</span>` +
+    (problems.length ? `\n\n<span class="bad">ملاحظات (${problems.length}):</span>\n` + problems.join("\n") : "");
+});
+
+$("#test").addEventListener("click", async () => {
+  if (!lastJson) return alertBox("ولّدي الملف أولاً.");
+  const id = normalizeId(prompt("اكتبي رقم بطاقة للتجربة:") || ""); if (!id) return;
+  const { lookup, raw } = await derive(id, b64(lastJson.meta.salt), lastJson.meta.iterations);
+  const e = lastJson.students[lookup];
+  if (!e) return alertBox(`✘ الرقم ${id} غير موجود في الملف.`);
+  const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+  const info = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(e.iv)}, key, b64(e.ct))));
+  alertBox(`✔ الرقم ${id} موجود ${info.name ? "— " + info.name : ""}\n${info.url}`);
+});
+function alertBox(t){ $("#log").textContent = t; }
+</script>
+</body>
+</html>

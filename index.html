@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>بوابة المرفقات — تعليم الكبار (المنازل)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#7a1f3d;      /* عنابي */
+    --primary-dark:#5c1530;
+    --accent:#c9a15b;       /* ذهبي */
+    --bg:#f7f3ee;
+    --card:#ffffff;
+    --text:#2a2326;
+    --muted:#7d7176;
+    --border:#e8dfd6;
+    --ok:#1f7a52;
+    --err:#b3261e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Tajawal",system-ui,"Segoe UI",Tahoma,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    display:flex;flex-direction:column;
+    background-image:
+      radial-gradient(circle at 100% 0%, rgba(122,31,61,.08) 0, transparent 40%),
+      radial-gradient(circle at 0% 100%, rgba(201,161,91,.12) 0, transparent 45%);
+  }
+  header{
+    background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+    color:#fff;padding:36px 20px 80px;text-align:center;position:relative;overflow:hidden;
+  }
+  header::after{
+    content:"";position:absolute;inset:auto 0 0 0;height:6px;
+    background:repeating-linear-gradient(90deg,var(--accent) 0 18px,transparent 18px 26px);
+    opacity:.7;
+  }
+  .logo{
+    width:76px;height:76px;margin:0 auto 14px;border-radius:50%;
+    background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);
+    display:grid;place-items:center;
+  }
+  .logo img{width:100%;height:100%;object-fit:contain;border-radius:50%}
+  header h1{font-size:clamp(1.4rem,4vw,2rem);font-weight:800;margin-bottom:6px}
+  header p{opacity:.85;font-size:1.05rem}
+  main{flex:1;display:flex;justify-content:center;padding:0 16px;margin-top:-52px;position:relative;z-index:1}
+  .card{
+    width:100%;max-width:460px;background:var(--card);border-radius:20px;
+    box-shadow:0 12px 40px rgba(60,20,35,.12);padding:32px 28px;border:1px solid var(--border);
+    align-self:flex-start;
+  }
+  .card h2{font-size:1.25rem;margin-bottom:6px;color:var(--primary)}
+  .card .sub{color:var(--muted);font-size:.95rem;margin-bottom:22px;line-height:1.7}
+  label{display:block;font-weight:700;margin-bottom:8px;font-size:.95rem}
+  .field{position:relative}
+  input{
+    width:100%;font:inherit;font-size:1.35rem;letter-spacing:3px;text-align:center;
+    padding:14px 16px;border:2px solid var(--border);border-radius:14px;background:#fcfaf8;
+    direction:ltr;transition:border-color .2s, box-shadow .2s;
+  }
+  input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px rgba(122,31,61,.12);background:#fff}
+  .hint{color:var(--muted);font-size:.85rem;margin-top:8px}
+  button,.btn{
+    width:100%;margin-top:18px;font:inherit;font-weight:700;font-size:1.1rem;cursor:pointer;
+    padding:14px;border:none;border-radius:14px;color:#fff;background:var(--primary);
+    display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;
+    transition:background .2s, transform .1s;
+  }
+  button:hover,.btn:hover{background:var(--primary-dark)}
+  button:active,.btn:active{transform:scale(.98)}
+  button:disabled{opacity:.6;cursor:wait}
+  .spinner{width:20px;height:20px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;display:none}
+  button.loading .spinner{display:inline-block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .msg{margin-top:16px;padding:12px 14px;border-radius:12px;font-size:.95rem;line-height:1.7;display:none}
+  .msg.err{display:block;background:#fdecea;color:var(--err);border:1px solid #f5c6c2}
+  .result{display:none;text-align:center}
+  .result.show{display:block;animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .result .icon{
+    width:72px;height:72px;margin:0 auto 14px;border-radius:50%;
+    background:#eaf6f0;color:var(--ok);display:grid;place-items:center;
+  }
+  .result h3{font-size:1.3rem;margin-bottom:6px}
+  .result p{color:var(--muted);margin-bottom:4px}
+  .btn.gold{background:var(--accent);color:#2a2326}
+  .btn.gold:hover{background:#b88f48}
+  .link-back{background:none;color:var(--primary);margin-top:10px;font-size:.95rem;font-weight:500}
+  .link-back:hover{background:#f6eef1}
+  .contact{margin-top:22px;padding-top:18px;border-top:1px dashed var(--border);text-align:center;font-size:.9rem;color:var(--muted)}
+  .contact a{color:var(--primary);font-weight:700;text-decoration:none}
+  footer{text-align:center;padding:26px 16px;color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo" id="logo">
+    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>
+  </div>
+  <h1 id="title">بوابة المرفقات</h1>
+  <p id="subtitle">تعليم الكبار — نظام المنازل</p>
+</header>
+
+<main>
+  <div class="card">
+    <!-- نموذج البحث -->
+    <form id="form" novalidate>
+      <h2>مرحباً بكِ</h2>
+      <p class="sub">اكتبي رقم بطاقتك الشخصية للوصول إلى مجلد مرفقاتك (التقارير والشهادات والملفات).</p>
+      <label for="id">رقم البطاقة الشخصية</label>
+      <div class="field">
+        <input id="id" name="id" type="text" inputmode="numeric" autocomplete="off" placeholder="•••••••••••" maxlength="20" required>
+      </div>
+      <div class="hint" id="hint"></div>
+      <button type="submit" id="submit"><span class="spinner"></span><span>عرض المرفقات</span></button>
+      <div class="msg" id="msg" role="alert"></div>
+    </form>
+
+    <!-- النتيجة -->
+    <div class="result" id="result">
+      <div class="icon">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/><path d="m9 13 2 2 4-4"/></svg>
+      </div>
+      <h3 id="greet">أهلاً بكِ</h3>
+      <p>مجلد مرفقاتك جاهز</p>
+      <a class="btn gold" id="open" href="#" target="_blank" rel="noopener noreferrer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
+        فتح مجلد المرفقات
+      </a>
+      <button type="button" class="link-back" id="back">البحث برقم آخر</button>
+    </div>
+
+    <div class="contact" id="contact"></div>
+  </div>
+</main>
+
+<footer id="footer"></footer>
+
+<script>
+/* ============ الإعدادات — عدّليها حسب مدرستك ============ */
+const CONFIG = {
+  TITLE:     "بوابة المرفقات",
+  SUBTITLE:  "تعليم الكبار — نظام المنازل",
+  FOOTER:    "© إدارة تعليم الكبار — جميع الحقوق محفوظة",
+  LOGO:      "",              // مثال: "logo.png" (ارفعي الصورة بجانب هذا الملف)
+  ID_LENGTH: 11,              // عدد أرقام البطاقة الشخصية (0 = بدون تحديد)
+  CONTACT_TEXT: "لم تجدي ملفك؟ تواصلي مع الإدارة:",
+  WHATSAPP:  "",              // مثال: "97455555555" (بدون + أو أصفار)
+  DATA_FILE: "students.json"
+};
+/* ======================================================= */
+
+const $ = s => document.querySelector(s);
+document.title = `${CONFIG.TITLE} — ${CONFIG.SUBTITLE}`;
+$("#title").textContent = CONFIG.TITLE;
+$("#subtitle").textContent = CONFIG.SUBTITLE;
+$("#footer").textContent = CONFIG.FOOTER;
+if (CONFIG.LOGO) $("#logo").innerHTML = `<img src="${CONFIG.LOGO}" alt="">`;
+if (CONFIG.ID_LENGTH) {
+  $("#hint").textContent = `${CONFIG.ID_LENGTH} رقماً — يمكنك الكتابة بالأرقام العربية أو الإنجليزية`;
+  $("#id").placeholder = "•".repeat(CONFIG.ID_LENGTH);
+}
+if (CONFIG.WHATSAPP) {
+  $("#contact").innerHTML = `${CONFIG.CONTACT_TEXT} <a href="https://wa.me/${CONFIG.WHATSAPP}" target="_blank" rel="noopener">واتساب</a>`;
+} else { $("#contact").style.display = "none"; }
+
+// تحويل الأرقام العربية/الفارسية إلى إنجليزية وحذف أي رموز
+function normalizeId(v){
+  return String(v)
+    .replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x0660)
+    .replace(/[۰-۹]/g, d => d.charCodeAt(0) - 0x06F0)
+    .replace(/\D/g, "");
+}
+
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,"0")).join("");
+
+// اشتقاق مفتاح البحث ومفتاح فك التشفير من رقم البطاقة
+async function deriveKeys(id, meta){
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(id), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits(
+    { name:"PBKDF2", hash:"SHA-256", salt:b64(meta.salt), iterations:meta.iterations }, base, 384);
+  const lookup = hex(bits.slice(0,16));
+  const aes = await crypto.subtle.importKey("raw", bits.slice(16,48), "AES-GCM", false, ["decrypt"]);
+  return { lookup, aes };
+}
+
+let dataCache = null;
+async function loadData(){
+  if (dataCache) return dataCache;
+  const r = await fetch(CONFIG.DATA_FILE + "?v=" + Date.now(), { cache:"no-store" });
+  if (!r.ok) throw new Error("data");
+  dataCache = await r.json();
+  return dataCache;
+}
+
+function showError(text){ const m=$("#msg"); m.textContent=text; m.className="msg err"; }
+function clearError(){ $("#msg").className="msg"; }
+
+$("#id").addEventListener("input", e => {
+  const n = normalizeId(e.target.value);
+  if (e.target.value !== n) e.target.value = n;
+  clearError();
+});
+
+$("#form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const id = normalizeId($("#id").value);
+  if (!id) return showError("الرجاء كتابة رقم البطاقة الشخصية.");
+  if (CONFIG.ID_LENGTH && id.length !== CONFIG.ID_LENGTH)
+    return showError(`رقم البطاقة يجب أن يتكوّن من ${CONFIG.ID_LENGTH} رقماً. الرقم المُدخل ${id.length} أرقام.`);
+
+  const btn = $("#submit"); btn.disabled = true; btn.classList.add("loading"); clearError();
+  try {
+    const data = await loadData();
+    const { lookup, aes } = await deriveKeys(id, data.meta);
+    const entry = data.students[lookup];
+    if (!entry) {
+      showError("لم يتم العثور على هذا الرقم. تأكّدي من كتابته بشكل صحيح، أو تواصلي مع الإدارة.");
+      return;
+    }
+    const plain = await crypto.subtle.decrypt({ name:"AES-GCM", iv:b64(entry.iv) }, aes, b64(entry.ct));
+    const info = JSON.parse(new TextDecoder().decode(plain));
+    $("#greet").textContent = info.name ? `أهلاً ${info.name}` : "أهلاً بكِ";
+    $("#open").href = info.url;
+    $("#form").style.display = "none";
+    $("#result").classList.add("show");
+  } catch (err) {
+    console.error(err);
+    showError("تعذّر الاتصال حالياً. حاولي مرة أخرى بعد قليل.");
+  } finally {
+    btn.disabled = false; btn.classList.remove("loading");
+  }
+});
+
+$("#back").addEventListener("click", () => {
+  $("#result").classList.remove("show");
+  $("#form").style.display = "";
+  $("#id").value = ""; $("#id").focus();
+});
+</script>
+</body>
+</html>
